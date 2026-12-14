@@ -46,3 +46,50 @@ https://renestefanik-pro.github.io/minesweeper-military-edition/
 
 • Počítač: Ľavý klik odhalí políčko, pravý klik umiestni alebo odstráni vlajku.
 • Mobil / Tablet: Použi tlačidlo Režim: Odkrývať / Vlajka v hornom paneli na prepínanie medzi odkrývaním políčok a značením mín.
+
+
+💣 Minesweeper – Military Edition
+
+A modern web version of the classic Minesweeper puzzle game featuring a custom military rank system. Work your way up from Private to General, customize battlefield dimensions, and record your fastest times on the Top 5 leaderboard.
+
+🌐 Live Demo
+
+👉 Play Minesweeper – Military Edition Online
+
+✨ Key Features
+
+• 🎖️ 10 Military Ranks: Progressive difficulty levels ranging from Private (6×6) to General (25×25).
+• 📐 Custom Grid Dimensions: Independently configure rows (5–25), columns (5–25), and mine count.
+• 📱 Mobile-Friendly Controls: Dedicated toggle button (⛏️ Reveal / 🚩 Flag) for effortless flagging on touchscreens.
+• 🏆 Top 5 Leaderboard: Automatically saves your 5 fastest wins locally in the browser (localStorage) with a reset option.
+• ⚡ Zero Dependencies: Built purely with vanilla HTML5, CSS3, and JavaScript in a single lightweight file.
+
+🎖️ Military Ranks Overview
+
+
+Rank	Grid Size	Mines
+1. Private (Vojak)
+	6 × 6	4
+2. Private First Class (Slobodník)
+	8 × 8	8
+3. Corporal (Desiatnik)
+	10 × 10	15
+4. Sergeant (Čatár)
+	12 × 12	24
+5. Staff Sergeant (Rotmajster)
+	14 × 14	35
+6. Lieutenant (Poručík)
+	16 × 16	48
+7. Captain (Kapitán)
+	18 × 18	65
+8. Major (Major)
+	20 × 20	85
+9. Colonel (Plukovník)
+	22 × 22	105
+10. General (Generál)
+	25 × 25	140
+
+🎮 Controls
+
+• Desktop: Left-click to reveal a cell, right-click to place or remove a flag.
+• Mobile / Tablet: Use the Mode: Reveal / Flag toggle button in the top bar to switch between revealing cells and marking mines.
