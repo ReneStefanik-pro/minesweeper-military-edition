@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hra Míny - Vojenská edícia</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+            user-select: none;
+            color: #333;
+        }
+        h1 {
+            margin-bottom: 15px;
+        }
+        .panel {
+            background: #fff;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+        }
+        .setting-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+        input[type="number"], select {
+            padding: 6px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 15px;
+            background-color: #fff;
+        }
+        input[type="number"] {
+            width: 55px;
+        }
+        button {
+            padding: 8px 16px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            transition: background 0.2s, transform 0.1s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        button.btn-mode {
+            background-color: #28a745;
+        }
+        button.btn-mode:hover {
+            background-color: #218838;
+        }
+        button.btn-mode.flag-active {
+            background-color: #e0a800;
+            color: #212529;
+        }
+        button.btn-mode.flag-active:hover {
+            background-color: #c69500;
+        }
+        button.btn-danger {
+            background-color: #dc3545;
+            padding: 6px 12px;
+            font-size: 13px;
+            margin-top: 12px;
+            width: 100%;
+        }
+        button.btn-danger:hover {
+            background-color: #b02a37;
+        }
+        .stats {
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        .game-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            align-items: flex-start;
+            justify-content: center;
+            max-width: 100%;
+        }
+        .board-container {
+            overflow-x: auto;
+            max-width: 95vw;
+            padding: 5px;
+        }
+        #board {
+            display: grid;
+            gap: 2px;
+            background-color: #999;
+            padding: 5px;
+            border-radius: 5px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            margin: 0 auto;
+            width: max-content;
+        }
+        .cell {
+            width: 30px;
+            height: 30px;
+            background-color: #ccc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 2px;
+            box-shadow: inset 2px 2px 0px #fff, inset -2px -2px 0px #888;
+            touch-action: manipulation;
+        }
+        .cell:hover:not(.revealed) {
+            background-color: #dcdcdc;
+        }
+        .cell.revealed {
+            background-color: #e9e9e9;
+            box-shadow: none;
+            cursor: default;
+        }
+        .cell.mine {
+            background-color: #ff4d4d;
+        }
+        .cell.flagged {
+            color: #d9534f;
+        }
+        .c1 { color: #0000ff; }
+        .c2 { color: #008000; }
+        .c3 { color: #ff0000; }
+        .c4 { color: #000080; }
+        .c5 { color: #800000; }
+        .c6 { color: #008080; }
+        .c7 { color: #000000; }
+        .c8 { color: #808080; }
+
+        #status {
+            margin-top: 10px;
+            margin-bottom: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            min-height: 28px;
+            text-align: center;
+        }
+        .leaderboard {
+            background: #fff;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            min-width: 260px;
+        }
+        .leaderboard h2 {
+            margin-top: 0;
+            font-size: 18px;
+            border-bottom: 2px solid #f0f2f5;
+            padding-bottom: 8px;
+        }
+        .leaderboard ol {
+            padding-left: 20px;
+            margin: 0;
+        }
+        .leaderboard li {
+            padding: 6px 0;
+            font-size: 14px;
+            border-bottom: 1px solid #f8f9fa;
+        }
+        .leaderboard small {
+            color: #666;
+            display: block;
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>💣 Míny</h1>
+
+    <div class="panel">
+        <div class="setting-group">
+            <label for="rank-select">Hodnosť:</label>
+            <select id="rank-select" onchange="onRankChange()">
+                <option value="0">1. Vojak (6×6, 4 míny)</option>
+                <option value="1">2. Slobodník (8×8, 8 mín)</option>
+                <option value="2" selected>3. Desiatnik (10×10, 15 mín)</option>
+                <option value="3">4. Čatár (12×12, 24 mín)</option>
+                <option value="4">5. Rotmajster (14×14, 35 mín)</option>
+                <option value="5">6. Poručík (16×16, 48 mín)</option>
+                <option value="6">7. Kapitán (18×18, 65 mín)</option>
+                <option value="7">8. Major (20×20, 85 mín)</option>
+                <option value="8">9. Plukovník (22×22, 105 mín)</option>
+                <option value="9">10. Generál (25×25, 140 mín)</option>
+                <option value="custom">Vlastné nastavenie</option>
+            </select>
+        </div>
+        <div class="setting-group">
+            <label for="rows-input">Riadky (5–25):</label>
+            <input type="number" id="rows-input" min="5" max="25" value="10" oninput="onCustomInput()">
+        </div>
+        <div class="setting-group">
+            <label for="cols-input">Stĺpce (5–25):</label>
+            <input type="number" id="cols-input" min="5" max="25" value="10" oninput="onCustomInput()">
+        </div>
+        <div class="setting-group">
+            <label for="mines-input">Počet mín:</label>
+            <input type="number" id="mines-input" min="1" max="624" value="15" oninput="onCustomInput()">
+        </div>
+        <button onclick="applySettingsAndStart()">Spustiť hru</button>
+    </div>
+
+    <div class="panel stats">
+        <div>🎖️ Hodnosť: <span id="current-rank">Desiatnik</span></div>
+        <div>🚩 Zostávajúce míny: <span id="mines-count">15</span></div>
+        <div>⏱️ Čas: <span id="timer">0</span> s</div>
+        <button id="mode-toggle" class="btn-mode" onclick="toggleFlagMode()">⛏️ Režim: Odkrývať</button>
+    </div>
+
+    <div id="status"></div>
+
+    <div class="game-layout">
+        <div class="board-container">
+            <div id="board"></div>
+        </div>
+
+        <div class="leaderboard">
+            <h2>🏆 Top 5 najrýchlejších</h2>
+            <ol id="top-scores"></ol>
+            <button class="btn-danger" onclick="resetLeaderboard()">🗑️ Resetovať rebríček</button>
+        </div>
+    </div>
+
+    <script>
+        const RANKS = [
+            { name: "Vojak", rows: 6, cols: 6, mines: 4 },
+            { name: "Slobodník", rows: 8, cols: 8, mines: 8 },
+            { name: "Desiatnik", rows: 10, cols: 10, mines: 15 },
+            { name: "Čatár", rows: 12, cols: 12, mines: 24 },
+            { name: "Rotmajster", rows: 14, cols: 14, mines: 35 },
+            { name: "Poručík", rows: 16, cols: 16, mines: 48 },
+            { name: "Kapitán", rows: 18, cols: 18, mines: 65 },
+            { name: "Major", rows: 20, cols: 20, mines: 85 },
+            { name: "Plukovník", rows: 22, cols: 22, mines: 105 },
+            { name: "Generál", rows: 25, cols: 25, mines: 140 }
+        ];
+
+        let rows = 10;
+        let cols = 10;
+        let totalMines = 15;
+        let currentRankName = "Desiatnik";
+        let board = [];
+        let gameOver = false;
+        let flags = 0;
+        let revealedCount = 0;
+        let timer = 0;
+        let timerInterval = null;
+        let firstClick = true;
+        let isFlagMode = false;
+
+        const boardElement = document.getElementById('board');
+        const minesCountElement = document.getElementById('mines-count');
+        const timerElement = document.getElementById('timer');
+        const statusElement = document.getElementById('status');
+        const rowsInput = document.getElementById('rows-input');
+        const colsInput = document.getElementById('cols-input');
+        const minesInput = document.getElementById('mines-input');
+        const rankSelect = document.getElementById('rank-select');
+        const currentRankElement = document.getElementById('current-rank');
+        const topScoresElement = document.getElementById('top-scores');
+        const modeToggleBtn = document.getElementById('mode-toggle');
+
+        function toggleFlagMode() {
+            isFlagMode = !isFlagMode;
+            if (isFlagMode) {
+                modeToggleBtn.textContent = '🚩 Režim: Vlajka';
+                modeToggleBtn.classList.add('flag-active');
+            } else {
+                modeToggleBtn.textContent = '⛏️ Režim: Odkrývať';
+                modeToggleBtn.classList.remove('flag-active');
+            }
+        }
+
+        function onRankChange() {
+            const val = rankSelect.value;
+            if (val !== "custom") {
+                const rank = RANKS[parseInt(val)];
+                rowsInput.value = rank.rows;
+                colsInput.value = rank.cols;
+                minesInput.value = rank.mines;
+                applySettingsAndStart();
+            }
+        }
+
+        function onCustomInput() {
+            rankSelect.value = "custom";
+        }
+
+        function applySettingsAndStart() {
+            let newRows = parseInt(rowsInput.value);
+            if (isNaN(newRows) || newRows < 5) newRows = 5;
+            if (newRows > 25) newRows = 25;
+            rowsInput.value = newRows;
+
+            let newCols = parseInt(colsInput.value);
+            if (isNaN(newCols) || newCols < 5) newCols = 5;
+            if (newCols > 25) newCols = 25;
+            colsInput.value = newCols;
+
+            const maxMines = (newRows * newCols) - 1;
+            let newMines = parseInt(minesInput.value);
+            if (isNaN(newMines) || newMines < 1) newMines = 1;
+            if (newMines > maxMines) newMines = maxMines;
+            minesInput.value = newMines;
+
+            const matchedIndex = RANKS.findIndex(
+                r => r.rows === newRows && r.cols === newCols && r.mines === newMines
+            );
+            if (matchedIndex !== -1) {
+                rankSelect.value = matchedIndex.toString();
+                currentRankName = RANKS[matchedIndex].name;
+            } else {
+                rankSelect.value = "custom";
+                currentRankName = "Vlastná";
+            }
+
+            rows = newRows;
+            cols = newCols;
+            totalMines = newMines;
+            currentRankElement.textContent = currentRankName;
+            initGame();
+        }
+
+        function initGame() {
+            stopTimer();
+            timer = 0;
+            timerElement.textContent = timer;
+            firstClick = true;
+
+            board = [];
+            gameOver = false;
+            flags = 0;
+            revealedCount = 0;
+            statusElement.textContent = '';
+            statusElement.style.color = '#333';
+            minesCountElement.textContent = totalMines;
+
+            boardElement.style.gridTemplateColumns = `repeat(${cols}, 30px)`;
+            boardElement.style.gridTemplateRows = `repeat(${rows}, 30px)`;
+            boardElement.innerHTML = '';
+
+            for (let r = 0; r < rows; r++) {
+                board[r] = [];
+                for (let c = 0; c < cols; c++) {
+                    const cellElement = document.createElement('div');
+                    cellElement.classList.add('cell');
+
+                    cellElement.addEventListener('click', () => {
+                        if (isFlagMode) {
+                            handleRightClick(r, c);
+                        } else {
+                            handleLeftClick(r, c);
+                        }
+                    });
+
+                    cellElement.addEventListener('contextmenu', (e) => {
+                        e.preventDefault();
+                        handleRightClick(r, c);
+                    });
+
+                    boardElement.appendChild(cellElement);
+
+                    board[r][c] = {
+                        isMine: false,
+                        isRevealed: false,
+                        isFlagged: false,
+                        neighborMines: 0,
+                        element: cellElement
+                    };
+                }
+            }
+
+            let minesPlaced = 0;
+            while (minesPlaced < totalMines) {
+                let r = Math.floor(Math.random() * rows);
+                let c = Math.floor(Math.random() * cols);
+                if (!board[r][c].isMine) {
+                    board[r][c].isMine = true;
+                    minesPlaced++;
+                }
+            }
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    if (!board[r][c].isMine) {
+                        board[r][c].neighborMines = countNeighborMines(r, c);
+                    }
+                }
+            }
+
+            renderLeaderboard();
+        }
+
+        function startTimer() {
+            if (timerInterval) return;
+            timerInterval = setInterval(() => {
+                timer++;
+                timerElement.textContent = timer;
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+
+        function countNeighborMines(row, col) {
+            let count = 0;
+            for (let r = row - 1; r <= row + 1; r++) {
+                for (let c = col - 1; c <= col + 1; c++) {
+                    if (r >= 0 && r < rows && c >= 0 && c < cols && board[r][c].isMine) {
+                        count++;
+                    }
+                }
+            }
+            return count;
+        }
+
+        function handleLeftClick(r, c) {
+            if (gameOver) return;
+            const cell = board[r][c];
+            if (cell.isRevealed || cell.isFlagged) return;
+
+            if (firstClick) {
+                firstClick = false;
+                startTimer();
+            }
+
+            if (cell.isMine) {
+                stopTimer();
+                revealAllMines();
+                statusElement.textContent = '💥 Prehral si! Stúpil si na mínu.';
+                statusElement.style.color = '#d9534f';
+                gameOver = true;
+                return;
+            }
+
+            revealCell(r, c);
+            checkWin();
+        }
+
+        function handleRightClick(r, c) {
+            if (gameOver) return;
+            const cell = board[r][c];
+            if (cell.isRevealed) return;
+
+            if (firstClick) {
+                firstClick = false;
+                startTimer();
+            }
+
+            if (!cell.isFlagged && flags < totalMines) {
+                cell.isFlagged = true;
+                cell.element.textContent = '🚩';
+                cell.element.classList.add('flagged');
+                flags++;
+            } else if (cell.isFlagged) {
+                cell.isFlagged = false;
+                cell.element.textContent = '';
+                cell.element.classList.remove('flagged');
+                flags--;
+            }
+            minesCountElement.textContent = totalMines - flags;
+        }
+
+        function revealCell(r, c) {
+            if (r < 0 || r >= rows || c < 0 || c >= cols) return;
+            const cell = board[r][c];
+            if (cell.isRevealed || cell.isFlagged) return;
+
+            cell.isRevealed = true;
+            cell.element.classList.add('revealed');
+            revealedCount++;
+
+            if (cell.neighborMines > 0) {
+                cell.element.textContent = cell.neighborMines;
+                cell.element.classList.add('c' + cell.neighborMines);
+            } else {
+                for (let i = r - 1; i <= r + 1; i++) {
+                    for (let j = c - 1; j <= c + 1; j++) {
+                        revealCell(i, j);
+                    }
+                }
+            }
+        }
+
+        function revealAllMines() {
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    if (board[r][c].isMine) {
+                        board[r][c].element.textContent = '💣';
+                        board[r][c].element.classList.add('revealed', 'mine');
+                    }
+                }
+            }
+        }
+
+        function checkWin() {
+            if (revealedCount === (rows * cols) - totalMines) {
+                stopTimer();
+                statusElement.textContent = `🎉 Gratulujem, vyhral si za ${timer} s (${currentRankName})!`;
+                statusElement.style.color = '#28a745';
+                gameOver = true;
+                saveScore(timer, rows, cols, totalMines, currentRankName);
+            }
+        }
+
+        function saveScore(time, boardRows, boardCols, minesCount, rankName) {
+            let scores = JSON.parse(localStorage.getItem('minesweeper_top5')) || [];
+            scores.push({
+                time: time,
+                size: `${boardRows}×${boardCols}`,
+                mines: minesCount,
+                rank: rankName
+            });
+            scores.sort((a, b) => a.time - b.time);
+            scores = scores.slice(0, 5);
+            localStorage.setItem('minesweeper_top5', JSON.stringify(scores));
+            renderLeaderboard();
+        }
+
+        function resetLeaderboard() {
+            if (confirm("Naozaj chceš vymazať celú tabuľku Top 5 výsledkov?")) {
+                localStorage.removeItem('minesweeper_top5');
+                renderLeaderboard();
+            }
+        }
+
+        function renderLeaderboard() {
+            const scores = JSON.parse(localStorage.getItem('minesweeper_top5')) || [];
+            topScoresElement.innerHTML = '';
+
+            if (scores.length === 0) {
+                topScoresElement.innerHTML = '<small>Zatiaľ žiadne výhry.</small>';
+                return;
+            }
+
+            scores.forEach(score => {
+                const li = document.createElement('li');
+                const rankLabel = score.rank ? ` • ${score.rank}` : '';
+                li.innerHTML = `<strong>${score.time} s</strong> <small>(${score.size}, ${score.mines} mín${rankLabel})</small>`;
+                topScoresElement.appendChild(li);
+            });
+        }
+
+        initGame();
+    </script>
+</body>
+</html>
