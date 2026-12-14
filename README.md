@@ -36,12 +36,11 @@ Hodnosť	Rozmer plochy	Počet mín
 	25 × 25	140
 
 
-🚀 Ako spustiť hru
+[🚀 Ako spustiť hru
 
-1. Naklonuj si repozitár:bash
-git clone https://github.com/tvoje-meno/miny-vojenska-edicia.git
-Kód používajte opatrne.
-2. Otvor priečinok projektu a spusti súbor index.html v ľubovoľnom webovom prehliadači.
+https://renestefanik-pro.github.io/minesweeper-military-edition/
+
+
 
 🎮 Ovládanie
 
