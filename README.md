@@ -47,6 +47,8 @@ https://renestefanik-pro.github.io/minesweeper-military-edition/
 • Počítač: Ľavý klik odhalí políčko, pravý klik umiestni alebo odstráni vlajku.
 • Mobil / Tablet: Použi tlačidlo Režim: Odkrývať / Vlajka v hornom paneli na prepínanie medzi odkrývaním políčok a značením mín.
 
+![Minesweeper Screenshot](min2.PNG)
+
 
 💣 Minesweeper – Military Edition
 
